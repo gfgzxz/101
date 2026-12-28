@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الفيزياء التفاعلي — الدفع والزخم والطاقة الميكانيكية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-page: #f3f6f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #eaf0ed;
+      --bg-hover: #eef4f1;
+      --border-soft: #d7e2dc;
+      --text-main: #1d2b2a;
+      --text-muted: #546966;
+      --accent: #2a6f68;
+      --accent-hover: #215953;
+      --accent-soft: #e3f1ef;
+      --correct-bg: #e7f6ee;
+      --correct-border: #2e8555;
+      --correct-text: #1c5c39;
+      --wrong-bg: #fdf0ef;
+      --wrong-border: #c94a4a;
+      --wrong-text: #8f2d2d;
+    }
+
+    .dark {
+      --bg-page: #131a19;
+      --bg-card: #1c2625;
+      --bg-subtle: #243130;
+      --bg-hover: #273634;
+      --border-soft: #2e403e;
+      --text-main: #e6efed;
+      --text-muted: #98b0ac;
+      --accent: #4aa39a;
+      --accent-hover: #3b8a82;
+      --accent-soft: #1f3936;
+      --correct-bg: #173326;
+      --correct-border: #3fa36d;
+      --correct-text: #9ee5bd;
+      --wrong-bg: #381e1f;
+      --wrong-border: #d96666;
+      --wrong-text: #f6b3b3;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Segoe UI", Tahoma, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+    }
+
+    .subtle-surface {
+      background-color: var(--bg-subtle);
+    }
+
+    .option-btn {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-main);
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .option-correct {
+      background-color: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: var(--correct-text) !important;
+    }
+
+    .option-wrong {
+      background-color: var(--wrong-bg) !important;
+      border-color: var(--wrong-border) !important;
+      color: var(--wrong-text) !important;
+    }
+
+    .fade-in {
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .toggle-track {
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: var(--border-soft);
+      position: relative;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-track.active {
+      background-color: var(--accent);
+    }
+
+    .toggle-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-track.active .toggle-thumb {
+      transform: translateX(-18px);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-3xl mx-auto px-4 py-5 sm:py-7">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight" style="color: var(--text-main);">
+          اختبار الفيزياء التفاعلي
+        </h1>
+        <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-muted);">
+          الدفع والزخم (Impulse &amp; Momentum) • الطاقة الميكانيكية (Mechanical Energy)
+        </p>
+      </div>
+      <button
+        id="themeToggle"
+        type="button"
+        class="card-surface px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer shrink-0"
+        style="color: var(--text-main);"
+        aria-label="تبديل الوضع الليلي"
+      >
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">الوضع الليلي</span>
+      </button>
+    </header>
+
+    <!-- Controls & Mode Bar -->
+    <section class="card-surface rounded-2xl p-3.5 sm:p-4 mb-4 shadow-sm">
+      <!-- Mode Tabs -->
+      <div class="flex flex-wrap gap-2 mb-3.5" id="modeTabs">
+        <button data-mode="all" class="mode-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          الكل (50)
+        </button>
+        <button data-mode="momentum" class="mode-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          الدفع والزخم (25)
+        </button>
+        <button data-mode="energy" class="mode-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          الطاقة الميكانيكية (25)
+        </button>
+        <button data-mode="random15" class="mode-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+          سريع عشوائي (15)
+        </button>
+      </div>
+
+      <!-- Shuffle Toggles & Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t" style="border-color: var(--border-soft);">
+        <div class="flex flex-wrap items-center gap-4">
+          <button
+            id="shuffleQuestionsBtn"
+            type="button"
+            class="flex items-center gap-2 text-xs sm:text-sm font-medium cursor-pointer select-none"
+            style="color: var(--text-main);"
+          >
+            <span id="shuffleQuestionsTrack" class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span>خلط الأسئلة</span>
+          </button>
+
+          <button
+            id="shuffleOptionsBtn"
+            type="button"
+            class="flex items-center gap-2 text-xs sm:text-sm font-medium cursor-pointer select-none"
+            style="color: var(--text-main);"
+          >
+            <span id="shuffleOptionsTrack" class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span>خلط الخيارات</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="openMapBtn"
+            type="button"
+            class="subtle-surface px-3 py-1.5 rounded-xl text-xs font-semibold hover:opacity-85 transition cursor-pointer"
+            style="color: var(--text-main);"
+          >
+            خريطة الأسئلة
+          </button>
+          <button
+            id="restartBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white transition cursor-pointer"
+            style="background-color: var(--accent);"
+          >
+            إعادة البدء
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress & Score Strip -->
+    <section id="progressSection" class="mb-4">
+      <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5 px-1">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold" id="questionCounter">سؤال 1 من 50</span>
+          <span id="topicBadge" class="px-2.5 py-0.5 rounded-full text-xs font-medium" style="background-color: var(--accent-soft); color: var(--accent);">
+            الدفع والزخم
+          </span>
+        </div>
+        <div class="flex items-center gap-3 font-semibold">
+          <span style="color: var(--correct-border);">✓ <span id="correctCount">0</span></span>
+          <span style="color: var(--wrong-border);">✕ <span id="wrongCount">0</span></span>
+        </div>
+      </div>
+      <div class="w-full h-2 rounded-full overflow-hidden subtle-surface">
+        <div id="progressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+      </div>
+    </section>
+
+    <!-- Main Quiz Card -->
+    <main id="quizContainer" class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm">
+      <!-- Question Text (English first) -->
+      <div class="mb-5">
+        <div dir="ltr" class="text-left text-base sm:text-lg font-semibold leading-relaxed" id="questionEn" style="color: var(--text-main);"></div>
+        <!-- Arabic Translation (hidden until answered) -->
+        <div
+          id="questionAr"
+          class="hidden fade-in mt-2.5 pt-2.5 border-t text-xs sm:text-sm leading-relaxed"
+          style="border-color: var(--border-soft); color: var(--text-muted);"
+        ></div>
+      </div>
+
+      <!-- 4 Options Grid -->
+      <div id="optionsContainer" class="space-y-2.5"></div>
+
+      <!-- Feedback & Explanation Box (hidden until answered) -->
+      <div id="feedbackBox" class="hidden fade-in mt-4 p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed border">
+        <div id="feedbackTitle" class="font-bold mb-1"></div>
+        <div id="feedbackExplain" style="color: var(--text-muted);"></div>
+      </div>
+
+      <!-- Navigation Footer -->
+      <div class="flex items-center justify-between gap-3 mt-6 pt-4 border-t" style="border-color: var(--border-soft);">
+        <button
+          id="prevBtn"
+          type="button"
+          class="subtle-surface px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          style="color: var(--text-main);"
+        >
+          ← السابق
+        </button>
+
+        <span class="text-xs hidden sm:inline" style="color: var(--text-muted);">
+          اختصارات: 1-4 للإجابة • Enter للتالي
+        </span>
+
+        <button
+          id="nextBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white transition cursor-pointer"
+          style="background-color: var(--accent);"
+        >
+          التالي →
+        </button>
+      </div>
+    </main>
+
+    <!-- Results Summary Card (hidden during quiz) -->
+    <section id="resultContainer" class="hidden card-surface rounded-2xl p-6 sm:p-8 shadow-sm text-center fade-in">
+      <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-2xl font-bold mb-3" style="background-color: var(--accent-soft); color: var(--accent);" id="resultBadge">
+        🎯
+      </div>
+      <h2 class="text-xl sm:text-2xl font-bold mb-1">انتهى الاختبار!</h2>
+      <p class="text-sm mb-5" style="color: var(--text-muted);" id="resultSubtitle"></p>
+
+      <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+        <div class="subtle-surface rounded-xl p-3">
+          <div class="text-xs mb-1" style="color: var(--text-muted);">النسبة</div>
+          <div class="text-lg sm:text-xl font-bold" style="color: var(--accent);" id="resPercent">0%</div>
+        </div>
+        <div class="rounded-xl p-3" style="background-color: var(--correct-bg);">
+          <div class="text-xs mb-1" style="color: var(--correct-text);">إجابات صحيحة</div>
+          <div class="text-lg sm:text-xl font-bold" style="color: var(--correct-text);" id="resCorrect">0</div>
+        </div>
+        <div class="rounded-xl p-3" style="background-color: var(--wrong-bg);">
+          <div class="text-xs mb-1" style="color: var(--wrong-text);">إجابات خاطئة</div>
+          <div class="text-lg sm:text-xl font-bold" style="color: var(--wrong-text);" id="resWrong">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button
+          id="reviewMistakesBtn"
+          type="button"
+          class="hidden px-5 py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer"
+          style="border-color: var(--wrong-border); color: var(--wrong-text); background-color: var(--wrong-bg);"
+        >
+          مراجعة الأخطاء فقط
+        </button>
+        <button
+          id="playAgainBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition cursor-pointer"
+          style="background-color: var(--accent);"
+        >
+          بدء اختبار جديد
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Question Navigator Modal -->
+  <div id="mapModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.45);">
+    <div class="card-surface rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold">خريطة الأسئلة</h3>
+        <button id="closeMapBtn" type="button" class="subtle-surface w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="flex items-center gap-4 text-xs mb-3" style="color: var(--text-muted);">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded inline-block" style="background-color: var(--correct-border);"></span> صحيح</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded inline-block" style="background-color: var(--wrong-border);"></span> خطأ</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded inline-block subtle-surface border" style="border-color: var(--border-soft);"></span> لم يُجب</span>
+      </div>
+      <div id="mapGrid" class="grid grid-cols-5 sm:grid-cols-8 gap-2 overflow-y-auto p-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // ===================== PART 1: IMPULSE & MOMENTUM (25) =====================
+      {
+        id: 1,
+        topic: "momentum",
+        qEn: "Impulse is defined as the product of:",
+        qAr: "يُعرَّف الدفع بأنه حاصل ضرب:",
+        options: [
+          { en: "Mass and velocity", ar: "الكتلة والسرعة" },
+          { en: "Force and time interval", ar: "القوة والفترة الزمنية" },
+          { en: "Mass and acceleration", ar: "الكتلة والتسارع" },
+          { en: "Force and displacement", ar: "القوة والإزاحة" }
+        ],
+        correct: 1,
+        explainAr: "الدفع (Impulse) يُحسب من العلاقة: J = F·Δt (القوة × الفترة الزمنية)."
+      },
+      {
+        id: 2,
+        topic: "momentum",
+        qEn: "What is the SI unit of impulse?",
+        qAr: "ما هي الوحدة الدولية (SI) للدفع؟",
+        options: [
+          { en: "N/m", ar: "نيوتن/متر" },
+          { en: "kg/m", ar: "كجم/متر" },
+          { en: "N·s", ar: "نيوتن·ثانية" },
+          { en: "J/s", ar: "جول/ثانية" }
+        ],
+        correct: 2,
+        explainAr: "بما أن الدفع = القوة (N) × الزمن (s)، فإن وحدته هي N·s (وتكافئ kg·m/s)."
+      },
+      {
+        id: 3,
+        topic: "momentum",
+        qEn: "Which equation represents momentum?",
+        qAr: "أي معادلة تمثل الزخم (كمية الحركة)؟",
+        options: [
+          { en: "p = mv", ar: "الزخم = الكتلة × السرعة" },
+          { en: "p = ma", ar: "الكتلة × التسارع (القوة)" },
+          { en: "p = Ft", ar: "القوة × الزمن (الدفع)" },
+          { en: "p = mv²", ar: "الكتلة × مربع السرعة" }
+        ],
+        correct: 0,
+        explainAr: "الزخم الخطي يساوي حاصل ضرب الكتلة في السرعة المتجهة: p = mv."
+      },
+      {
+        id: 4,
+        topic: "momentum",
+        qEn: "Momentum is classified as a:",
+        qAr: "يُصنَّف الزخم على أنه:",
+        options: [
+          { en: "Scalar quantity", ar: "كمية قياسية" },
+          { en: "Dimensionless quantity", ar: "كمية بلا أبعاد" },
+          { en: "Constant quantity", ar: "كمية ثابتة" },
+          { en: "Vector quantity", ar: "كمية متجهة" }
+        ],
+        correct: 3,
+        explainAr: "الزخم كمية متجهة لأن له مقداراً واتجاهاً (بنفس اتجاه السرعة المتجهة)."
+      },
+      {
+        id: 5,
+        topic: "momentum",
+        qEn: "According to the impulse-momentum theorem, impulse equals the change in:",
+        qAr: "وفقاً لنظرية الدفع والزخم، فإن الدفع يساوي التغير في:",
+        options: [
+          { en: "Acceleration", ar: "التسارع" },
+          { en: "Momentum", ar: "الزخم" },
+          { en: "Mass", ar: "الكتلة" },
+          { en: "Position", ar: "الموقع" }
+        ],
+        correct: 1,
+        explainAr: "تنص نظرية الدفع والزخم على أن: J = Δp = p_f − p_i."
+      },
+      {
+        id: 6,
+        topic: "momentum",
+        qEn: "What is the momentum of an object at rest?",
+        qAr: "ما هو زخم جسم ساكن (في حالة سكون)؟",
+        options: [
+          { en: "Equal to its mass", ar: "يساوي كتلته" },
+          { en: "Equal to its weight", ar: "يساوي وزنه" },
+          { en: "Zero", ar: "صفر" },
+          { en: "Infinite", ar: "لا نهائي" }
+        ],
+        correct: 2,
+        explainAr: "الجسم الساكن سرعته v = 0، وبالتالي زخمه p = m × 0 = 0."
+      },
+      {
+        id: 7,
+        topic: "momentum",
+        qEn: "If the mass of a moving object doubles while its velocity remains constant, its momentum will:",
+        qAr: "إذا تضاعفت كتلة جسم متحرك مع بقاء سرعته ثابتة، فإن زخمه:",
+        options: [
+          { en: "Double", ar: "يتضاعف (مرتين)" },
+          { en: "Decrease by half", ar: "يقل إلى النصف" },
+          { en: "Remain constant", ar: "يبقى ثابتاً" },
+          { en: "Increase four times", ar: "يزداد أربع مرات" }
+        ],
+        correct: 0,
+        explainAr: "الزخم يتناسب طردياً مع الكتلة (p = mv)، فإذا تضاعفت الكتلة يتضاعف الزخم."
+      },
+      {
+        id: 8,
+        topic: "momentum",
+        qEn: "When a force varies during a time interval, which force is used in J = FΔt?",
+        qAr: "عندما تتغير القوة خلال فترة زمنية، أي قوة تُستخدم في المعادلة J = FΔt؟",
+        options: [
+          { en: "Maximum force", ar: "القوة العظمى" },
+          { en: "Minimum force", ar: "القوة الصغرى" },
+          { en: "Initial force", ar: "القوة الابتدائية" },
+          { en: "Average force", ar: "متوسط القوة" }
+        ],
+        correct: 3,
+        explainAr: "عند تغيّر القوة مع الزمن نستخدم متوسط القوة (F_avg) في حساب الدفع."
+      },
+      {
+        id: 9,
+        topic: "momentum",
+        qEn: "An average force of 200 N acts on an object for 0.05 s. What is the impulse?",
+        qAr: "تؤثر قوة متوسطة مقدارها 200 نيوتن على جسم لمدة 0.05 ثانية. ما مقدار الدفع؟",
+        options: [
+          { en: "4 N·s", ar: "4 نيوتن·ثانية" },
+          { en: "5 N·s", ar: "5 نيوتن·ثانية" },
+          { en: "10 N·s", ar: "10 نيوتن·ثانية" },
+          { en: "4000 N·s", ar: "4000 نيوتن·ثانية" }
+        ],
+        correct: 2,
+        explainAr: "الحل: J = F·Δt = 200 × 0.05 = 10 N·s."
+      },
+      {
+        id: 10,
+        topic: "momentum",
+        qEn: "A 5 kg object moves with a velocity of 8 m/s. What is its momentum?",
+        qAr: "جسم كتلته 5 كجم يتحرك بسرعة 8 م/ث. ما مقدار زخمه؟",
+        options: [
+          { en: "40 kg·m/s", ar: "40 كجم·م/ث" },
+          { en: "13 kg·m/s", ar: "13 كجم·م/ث" },
+          { en: "1.6 kg·m/s", ar: "1.6 كجم·م/ث" },
+          { en: "320 kg·m/s", ar: "320 كجم·م/ث" }
+        ],
+        correct: 0,
+        explainAr: "الحل: p = m·v = 5 × 8 = 40 kg·m/s."
+      },
+      {
+        id: 11,
+        topic: "momentum",
+        qEn: "An impulse of 12 N·s is produced by an average force of 300 N. What is the contact time?",
+        qAr: "ينتج دفع مقداره 12 نيوتن·ثانية بواسطة قوة متوسطة مقدارها 300 نيوتن. ما زمن التلامس؟",
+        options: [
+          { en: "0.4 s", ar: "0.4 ثانية" },
+          { en: "25 s", ar: "25 ثانية" },
+          { en: "0.004 s", ar: "0.004 ثانية" },
+          { en: "0.04 s", ar: "0.04 ثانية" }
+        ],
+        correct: 3,
+        explainAr: "الحل: Δt = J / F = 12 / 300 = 0.04 s."
+      },
+      {
+        id: 12,
+        topic: "momentum",
+        qEn: "A 2 kg object increases its velocity from 3 m/s to 7 m/s in the same direction. What is its change in momentum?",
+        qAr: "جسم كتلته 2 كجم زادت سرعته من 3 م/ث إلى 7 م/ث في نفس الاتجاه. ما مقدار التغير في زخمه؟",
+        options: [
+          { en: "20 kg·m/s", ar: "20 كجم·م/ث" },
+          { en: "8 kg·m/s", ar: "8 كجم·م/ث" },
+          { en: "14 kg·m/s", ar: "14 كجم·م/ث" },
+          { en: "4 kg·m/s", ar: "4 كجم·م/ث" }
+        ],
+        correct: 1,
+        explainAr: "الحل: Δp = m(v_f − v_i) = 2 × (7 − 3) = 8 kg·m/s."
+      },
+      {
+        id: 13,
+        topic: "momentum",
+        qEn: "A 100 g ball initially at rest reaches a velocity of 30 m/s. What is the impulse acting on the ball?",
+        qAr: "كرة كتلتها 100 جم بدأت من السكون ووصلت سرعتها إلى 30 م/ث. ما مقدار الدفع المؤثر عليها؟",
+        options: [
+          { en: "30 N·s", ar: "30 نيوتن·ثانية" },
+          { en: "300 N·s", ar: "300 نيوتن·ثانية" },
+          { en: "3 N·s", ar: "3 نيوتن·ثانية" },
+          { en: "0.3 N·s", ar: "0.3 نيوتن·ثانية" }
+        ],
+        correct: 2,
+        explainAr: "نحوّل الكتلة إلى كجم: m = 0.1 kg، ثم J = m(v_f − 0) = 0.1 × 30 = 3 N·s."
+      },
+      {
+        id: 14,
+        topic: "momentum",
+        qEn: "A 4 kg object moving at 10 m/s is brought to rest in 2 s. What is the average net force? Consider the initial direction as positive.",
+        qAr: "جسم كتلته 4 كجم يتحرك بسرعة 10 م/ث توقف تماماً خلال 2 ثانية. ما متوسط القوة المحصلة؟ (اعتبر الاتجاه الابتدائي موجباً).",
+        options: [
+          { en: "+20 N", ar: "+20 نيوتن" },
+          { en: "−20 N", ar: "−20 نيوتن" },
+          { en: "−40 N", ar: "−40 نيوتن" },
+          { en: "−80 N", ar: "−80 نيوتن" }
+        ],
+        correct: 1,
+        explainAr: "الحل: F = Δp / Δt = 4(0 − 10) / 2 = −40 / 2 = −20 N."
+      },
+      {
+        id: 15,
+        topic: "momentum",
+        qEn: "A ball moves initially at 15 m/s to the left and then at 25 m/s to the right. Taking right as positive, what is the change in velocity?",
+        qAr: "كرة تتحرك في البداية بسرعة 15 م/ث نحو اليسار ثم بسرعة 25 م/ث نحو اليمين. باعتبار اليمين موجباً، ما التغير في السرعة؟",
+        options: [
+          { en: "−40 m/s", ar: "−40 م/ث" },
+          { en: "+10 m/s", ar: "+10 م/ث" },
+          { en: "−10 m/s", ar: "−10 م/ث" },
+          { en: "+40 m/s", ar: "+40 م/ث" }
+        ],
+        correct: 3,
+        explainAr: "الحل: Δv = v_f − v_i = (+25) − (−15) = +40 m/s."
+      },
+      {
+        id: 16,
+        topic: "momentum",
+        qEn: "A 0.5 kg ball initially at rest is subjected to an impulse of 10 N·s. What is its final speed?",
+        qAr: "كرة كتلتها 0.5 كجم في حالة سكون تعرّضت لدفع مقداره 10 نيوتن·ثانية. ما سرعتها النهائية؟",
+        options: [
+          { en: "5 m/s", ar: "5 م/ث" },
+          { en: "20 m/s", ar: "20 م/ث" },
+          { en: "10 m/s", ar: "10 م/ث" },
+          { en: "40 m/s", ar: "40 م/ث" }
+        ],
+        correct: 1,
+        explainAr: "الحل: v_f = J / m = 10 / 0.5 = 20 m/s."
+      },
+      {
+        id: 17,
+        topic: "momentum",
+        qEn: "Two forces produce the same impulse. If the second force acts for twice the time of the first force, its magnitude must be:",
+        qAr: "قوتان تنتجان نفس الدفع. إذا أثرت القوة الثانية لضعف زمن القوة الأولى، فيجب أن يكون مقدارها:",
+        options: [
+          { en: "Twice the first force", ar: "ضعف القوة الأولى" },
+          { en: "Four times the first force", ar: "أربعة أضعاف القوة الأولى" },
+          { en: "Half the first force", ar: "نصف القوة الأولى" },
+          { en: "Equal to the first force", ar: "مساوياً للقوة الأولى" }
+        ],
+        correct: 2,
+        explainAr: "بما أن J = F·Δt ثابت، تتناسب القوة عكسياً مع الزمن؛ مضاعفة الزمن تعني نصف القوة."
+      },
+      {
+        id: 18,
+        topic: "momentum",
+        qEn: "A 0.4 kg ball strikes a wall at 20 m/s and rebounds in the opposite direction at 15 m/s. Taking the rebound direction as positive, what is the change in momentum?",
+        qAr: "كرة كتلتها 0.4 كجم تصطدم بجدار بسرعة 20 م/ث وترتد في الاتجاه المعاكس بسرعة 15 م/ث. باعتبار اتجاه الارتداد موجباً، ما التغير في الزخم؟",
+        options: [
+          { en: "+14 kg·m/s", ar: "+14 كجم·م/ث" },
+          { en: "−14 kg·m/s", ar: "−14 كجم·م/ث" },
+          { en: "+2 kg·m/s", ar: "+2 كجم·م/ث" },
+          { en: "−2 kg·m/s", ar: "−2 كجم·م/ث" }
+        ],
+        correct: 0,
+        explainAr: "الحل: Δp = 0.4 × [ (+15) − (−20) ] = 0.4 × 35 = +14 kg·m/s."
+      },
+      {
+        id: 19,
+        topic: "momentum",
+        qEn: "A 200 g baseball moves left at 10 m/s. After being struck by a bat, it moves right at 30 m/s. If contact time is 0.004 s, what is the magnitude of the average net force?",
+        qAr: "كرة بيسبول كتلتها 200 جم تتحرك يساراً بسرعة 10 م/ث، وبعد ضربها بالمضرب تتحرك يميناً بسرعة 30 م/ث. إذا كان زمن التلامس 0.004 ثانية، فما مقدار متوسط القوة المحصلة؟",
+        options: [
+          { en: "500 N", ar: "500 نيوتن" },
+          { en: "1000 N", ar: "1000 نيوتن" },
+          { en: "4000 N", ar: "4000 نيوتن" },
+          { en: "2000 N", ar: "2000 نيوتن" }
+        ],
+        correct: 3,
+        explainAr: "الحل: m = 0.2 kg، Δp = 0.2 × (30 − (−10)) = 8 N·s، ثم F = 8 / 0.004 = 2000 N."
+      },
+      {
+        id: 20,
+        topic: "momentum",
+        qEn: "A 3 kg object moving at +6 m/s experiences an impulse of −24 N·s. What is its final velocity?",
+        qAr: "جسم كتلته 3 كجم يتحرك بسرعة +6 م/ث تعرّض لدفع مقداره −24 نيوتن·ثانية. ما سرعته النهائية؟",
+        options: [
+          { en: "+2 m/s", ar: "+2 م/ث" },
+          { en: "−2 m/s", ar: "−2 م/ث" },
+          { en: "−8 m/s", ar: "−8 م/ث" },
+          { en: "+8 m/s", ar: "+8 م/ث" }
+        ],
+        correct: 1,
+        explainAr: "الحل: p_f = p_i + J = (3×6) + (−24) = −6 kg·m/s، إذن v_f = −6 / 3 = −2 m/s."
+      },
+      {
+        id: 21,
+        topic: "momentum",
+        qEn: "A 0.5 kg ball initially moves horizontally at 10 m/s in the positive x-direction. After being struck, its velocity components become vx = 6 m/s and vy = 8 m/s. What are the impulse components?",
+        qAr: "كرة كتلتها 0.5 كجم تتحرك أفقياً بسرعة 10 م/ث في الاتجاه الموجب لمحور x، وبعد ضربها أصبحت مركّبتا سرعتها vx = 6 م/ث و vy = 8 م/ث. ما مركّبتا الدفع؟",
+        options: [
+          { en: "Jx = 3 N·s, Jy = 4 N·s", ar: "Jx = 3 نيوتن·ث، Jy = 4 نيوتن·ث" },
+          { en: "Jx = 2 N·s, Jy = −4 N·s", ar: "Jx = 2 نيوتن·ث، Jy = −4 نيوتن·ث" },
+          { en: "Jx = −2 N·s, Jy = 4 N·s", ar: "Jx = −2 نيوتن·ث، Jy = 4 نيوتن·ث" },
+          { en: "Jx = 8 N·s, Jy = 4 N·s", ar: "Jx = 8 نيوتن·ث، Jy = 4 نيوتن·ث" }
+        ],
+        correct: 2,
+        explainAr: "الحل: Jx = 0.5(6 − 10) = −2 N·s، و Jy = 0.5(8 − 0) = 4 N·s."
+      },
+      {
+        id: 22,
+        topic: "momentum",
+        qEn: "A 2 kg object initially at rest reaches a velocity of 10 m/s at 30° above the positive horizontal axis. What is the vertical component of its momentum?",
+        qAr: "جسم كتلته 2 كجم بدأ من السكون ووصل إلى سرعة 10 م/ث بزاوية 30° فوق المحور الأفقي الموجب. ما المركّبة الرأسية لزخمه؟",
+        options: [
+          { en: "10 kg·m/s", ar: "10 كجم·م/ث" },
+          { en: "17.32 kg·m/s", ar: "17.32 كجم·م/ث" },
+          { en: "20 kg·m/s", ar: "20 كجم·م/ث" },
+          { en: "5 kg·m/s", ar: "5 كجم·م/ث" }
+        ],
+        correct: 0,
+        explainAr: "الحل: p_y = m·v·sin(30°) = 2 × 10 × 0.5 = 10 kg·m/s."
+      },
+      {
+        id: 23,
+        topic: "momentum",
+        qEn: "A force produces horizontal and vertical impulse components of 6 N·s and 8 N·s. What is the magnitude of the resultant impulse?",
+        qAr: "تنتج قوة مركّبتين للدفع أفقية مقدارها 6 نيوتن·ث ورأسية مقدارها 8 نيوتن·ث. ما مقدار الدفع المحصل؟",
+        options: [
+          { en: "14 N·s", ar: "14 نيوتن·ثانية" },
+          { en: "2 N·s", ar: "2 نيوتن·ثانية" },
+          { en: "48 N·s", ar: "48 نيوتن·ثانية" },
+          { en: "10 N·s", ar: "10 نيوتن·ثانية" }
+        ],
+        correct: 3,
+        explainAr: "الحل بنظرية فيثاغورس: J = √(6² + 8²) = √100 = 10 N·s."
+      },
+      {
+        id: 24,
+        topic: "momentum",
+        qEn: "A 0.5 kg ball initially moves at 12 m/s to the left. After a collision, it moves at 20 m/s at 60° above the positive x-axis. If contact time is 0.01 s, what is the horizontal component of the average net force?",
+        qAr: "كرة كتلتها 0.5 كجم تتحرك بسرعة 12 م/ث نحو اليسار، وبعد التصادم تتحرك بسرعة 20 م/ث بزاوية 60° فوق محور x الموجب. إذا كان زمن التلامس 0.01 ثانية، ما المركّبة الأفقية لمتوسط القوة المحصلة؟",
+        options: [
+          { en: "500 N", ar: "500 نيوتن" },
+          { en: "1100 N", ar: "1100 نيوتن" },
+          { en: "1600 N", ar: "1600 نيوتن" },
+          { en: "−100 N", ar: "−100 نيوتن" }
+        ],
+        correct: 1,
+        explainAr: "الحل: vx_f = 20·cos(60°) = 10 m/s، و vx_i = −12 m/s؛ إذن Fx = 0.5×(10 − (−12)) / 0.01 = 1100 N."
+      },
+      {
+        id: 25,
+        topic: "momentum",
+        qEn: "During a collision, the horizontal and vertical components of the average net force are 3000 N and 4000 N. What are the magnitude and direction of the resultant force measured from the positive x-axis?",
+        qAr: "أثناء تصادم، كانت المركّبة الأفقية لمتوسط القوة 3000 نيوتن والرأسية 4000 نيوتن. ما مقدار واتجاه القوة المحصلة مقاسةً من محور x الموجب؟",
+        options: [
+          { en: "7000 N, 36.9°", ar: "7000 نيوتن، زاوية 36.9°" },
+          { en: "5000 N, 36.9°", ar: "5000 نيوتن، زاوية 36.9°" },
+          { en: "5000 N, 53.1°", ar: "5000 نيوتن، زاوية 53.1°" },
+          { en: "7000 N, 53.1°", ar: "7000 نيوتن، زاوية 53.1°" }
+        ],
+        correct: 2,
+        explainAr: "الحل: F = √(3000² + 4000²) = 5000 N، والزاوية θ = tan⁻¹(4000/3000) = 53.1°."
+      },
+
+      // ===================== PART 2: MECHANICAL ENERGY (25) =====================
+      {
+        id: 26,
+        topic: "energy",
+        qEn: "In the absence of friction, the total mechanical energy of an isolated system with only conservative forces:",
+        qAr: "في غياب الاحتكاك، فإن الطاقة الميكانيكية الكلية لنظام معزول تؤثر فيه قوى محافظة فقط:",
+        options: [
+          { en: "Increases", ar: "تزداد" },
+          { en: "Decreases", ar: "تقل" },
+          { en: "Remains constant", ar: "تبقى ثابتة" },
+          { en: "Becomes zero", ar: "تصبح صفراً" }
+        ],
+        correct: 2,
+        explainAr: "وفقاً لقانون حفظ الطاقة الميكانيكية، تبقى الطاقة الميكانيكية الكلية (KE + PE) ثابتة."
+      },
+      {
+        id: 27,
+        topic: "energy",
+        qEn: "A ball is released from rest at a height of 20 m. What is its speed just before reaching the ground?",
+        qAr: "أُسقطت كرة من السكون من ارتفاع 20 متراً. ما سرعتها قبل وصولها إلى الأرض مباشرة؟",
+        options: [
+          { en: "9.8 m/s", ar: "9.8 م/ث" },
+          { en: "14.0 m/s", ar: "14.0 م/ث" },
+          { en: "19.8 m/s", ar: "19.8 م/ث" },
+          { en: "39.2 m/s", ar: "39.2 م/ث" }
+        ],
+        correct: 2,
+        explainAr: "الحل: v = √(2gh) = √(2 × 9.8 × 20) = √392 ≈ 19.8 m/s."
+      },
+      {
+        id: 28,
+        topic: "energy",
+        qEn: "Two balls of masses 2 kg and 6 kg are released from the same height simultaneously. Which ball reaches the ground with a greater speed?",
+        qAr: "أُسقطت كرتان كتلتاهما 2 كجم و 6 كجم من نفس الارتفاع في اللحظة نفسها. أيهما تصل إلى الأرض بسرعة أكبر؟",
+        options: [
+          { en: "The 2 kg ball", ar: "الكرة ذات كتلة 2 كجم" },
+          { en: "The 6 kg ball", ar: "الكرة ذات كتلة 6 كجم" },
+          { en: "Both have the same speed.", ar: "كلتاهما بنفس السرعة" },
+          { en: "There is insufficient information.", ar: "المعلومات غير كافية" }
+        ],
+        correct: 2,
+        explainAr: "السرعة عند السقوط الحر (v = √(2gh)) لا تعتمد على الكتلة (بإهمال مقاومة الهواء)."
+      },
+      {
+        id: 29,
+        topic: "energy",
+        qEn: "Which of the following is a conservative force?",
+        qAr: "أي مما يلي يُعد قوة محافظة؟",
+        options: [
+          { en: "Friction force", ar: "قوة الاحتكاك" },
+          { en: "Gravitational force", ar: "قوة الجاذبية" },
+          { en: "Air resistance", ar: "مقاومة الهواء" },
+          { en: "All of the above", ar: "جميع ما سبق" }
+        ],
+        correct: 1,
+        explainAr: "قوة الجاذبية (والنابض) قوى محافظة، بينما الاحتكاك ومقاومة الهواء قوى غير محافظة."
+      },
+      {
+        id: 30,
+        topic: "energy",
+        qEn: "An object has a kinetic energy of 60 J and a potential energy of 140 J. What is its total mechanical energy?",
+        qAr: "جسم له طاقة حركية 60 جول وطاقة وضع 140 جول. ما طاقته الميكانيكية الكلية؟",
+        options: [
+          { en: "80 J", ar: "80 جول" },
+          { en: "140 J", ar: "140 جول" },
+          { en: "200 J", ar: "200 جول" },
+          { en: "240 J", ar: "240 جول" }
+        ],
+        correct: 2,
+        explainAr: "الحل: E = KE + PE = 60 + 140 = 200 J."
+      },
+      {
+        id: 31,
+        topic: "energy",
+        qEn: "A 2 kg block starts from rest at a height of 5 m. A compressed spring provides an additional 50 J of energy. During its motion down the incline, 48 J of energy is lost due to friction. What is its speed at the bottom?",
+        qAr: "كتلة 2 كجم تبدأ من السكون على ارتفاع 5 م، ويزوّدها نابض مضغوط بطاقة إضافية 50 جول، وتفقد 48 جول بسبب الاحتكاك أثناء نزولها. ما سرعتها عند القاع؟",
+        options: [
+          { en: "5 m/s", ar: "5 م/ث" },
+          { en: "8 m/s", ar: "8 م/ث" },
+          { en: "10 m/s", ar: "10 م/ث" },
+          { en: "12 m/s", ar: "12 م/ث" }
+        ],
+        correct: 2,
+        explainAr: "الحل: PE = 2×9.8×5 = 98 J؛ إذن KE = 98 + 50 − 48 = 100 J؛ ومن ½(2)v² = 100 نجد v = 10 m/s."
+      },
+      {
+        id: 32,
+        topic: "energy",
+        qEn: "When an object falls freely toward the ground:",
+        qAr: "عندما يسقط جسم سقوطاً حراً نحو الأرض:",
+        options: [
+          { en: "Both kinetic and potential energies increase.", ar: "تزداد كل من الطاقة الحركية وطاقة الوضع" },
+          { en: "Kinetic energy increases and potential energy decreases.", ar: "تزداد الطاقة الحركية وتقل طاقة الوضع" },
+          { en: "Kinetic energy decreases and potential energy increases.", ar: "تقل الطاقة الحركية وتزداد طاقة الوضع" },
+          { en: "Both energies decrease.", ar: "تقل كلتا الطاقتين" }
+        ],
+        correct: 1,
+        explainAr: "أثناء السقوط يقل الارتفاع فتقل طاقة الوضع، وتزداد السرعة فتزداد الطاقة الحركية."
+      },
+      {
+        id: 33,
+        topic: "energy",
+        qEn: "A ball is released from rest at a certain height. What is its initial kinetic energy?",
+        qAr: "أُفلِتت كرة من السكون من ارتفاع معين. ما طاقتها الحركية الابتدائية؟",
+        options: [
+          { en: "Zero", ar: "صفر" },
+          { en: "Maximum", ar: "قيمة عظمى" },
+          { en: "Equal to its potential energy", ar: "تساوي طاقة وضعها" },
+          { en: "Negative", ar: "سالبة" }
+        ],
+        correct: 0,
+        explainAr: "بما أنها بدأت من السكون فإن v_i = 0، وبالتالي KE_i = ½mv² = 0."
+      },
+      {
+        id: 34,
+        topic: "energy",
+        qEn: "A spring stores 20 J of energy when compressed by 0.2 m. What is its spring constant?",
+        qAr: "يخزن نابض طاقة مقدارها 20 جول عند ضغطه بمقدار 0.2 متر. ما ثابت النابض (k)؟",
+        options: [
+          { en: "100 N/m", ar: "100 نيوتن/متر" },
+          { en: "500 N/m", ar: "500 نيوتن/متر" },
+          { en: "1000 N/m", ar: "1000 نيوتن/متر" },
+          { en: "2000 N/m", ar: "2000 نيوتن/متر" }
+        ],
+        correct: 2,
+        explainAr: "الحل: PE_s = ½kx² ⇒ 20 = ½k(0.2)² ⇒ k = 40 / 0.04 = 1000 N/m."
+      },
+      {
+        id: 35,
+        topic: "energy",
+        qEn: "A spring is compressed from 4 cm to 12 cm. By what factor does its stored potential energy increase?",
+        qAr: "ضُغط نابض من 4 سم إلى 12 سم. بكم ضعف تزداد طاقة الوضع المرونية المخزنة فيه؟",
+        options: [
+          { en: "3", ar: "3 أضعاف" },
+          { en: "6", ar: "6 أضعاف" },
+          { en: "9", ar: "9 أضعاف" },
+          { en: "12", ar: "12 ضعفاً" }
+        ],
+        correct: 2,
+        explainAr: "طاقة النابض تتناسب مع مربع الاستطالة (x²)؛ تضاعف الانضغاط 3 مرات يعني زيادة الطاقة 3² = 9 أضعاف."
+      },
+      {
+        id: 36,
+        topic: "energy",
+        qEn: "A spring with a spring constant of 800 N/m is compressed by 0.1 m. It launches a 2 kg block along a frictionless horizontal surface. What is the speed of the block after leaving the spring?",
+        qAr: "نابض ثابته 800 نيوتن/م مضغوط بمقدار 0.1 م، أطلق كتلة 2 كجم على سطح أفقي أملس. ما سرعة الكتلة بعد تركها للنابض؟",
+        options: [
+          { en: "1 m/s", ar: "1 م/ث" },
+          { en: "2 m/s", ar: "2 م/ث" },
+          { en: "4 m/s", ar: "4 م/ث" },
+          { en: "8 m/s", ar: "8 م/ث" }
+        ],
+        correct: 1,
+        explainAr: "الحل: ½kx² = ½mv² ⇒ 800(0.01) = 2v² ⇒ v² = 4 ⇒ v = 2 m/s."
+      },
+      {
+        id: 37,
+        topic: "energy",
+        qEn: "A bicycle moving at 12 m/s travels up a frictionless hill. What is its speed when it reaches a vertical height of 5 m?",
+        qAr: "دراجة تتحرك بسرعة 12 م/ث تصعد تلاً أملس (بلا احتكاك). ما سرعتها عندما تصل إلى ارتفاع رأسي 5 أمتار؟",
+        options: [
+          { en: "4.25 m/s", ar: "4.25 م/ث" },
+          { en: "6.78 m/s", ar: "6.78 م/ث" },
+          { en: "8.50 m/s", ar: "8.50 م/ث" },
+          { en: "10.0 m/s", ar: "10.0 م/ث" }
+        ],
+        correct: 1,
+        explainAr: "الحل: v_f = √(v_i² − 2gh) = √(144 − 98) = √46 ≈ 6.78 m/s."
+      },
+      {
+        id: 38,
+        topic: "energy",
+        qEn: "A 4 kg block starts from rest at a height of 10 m and slides down a rough incline. If 72 J of mechanical energy is lost due to friction, what is its speed at the bottom?",
+        qAr: "كتلة 4 كجم تبدأ من السكون على ارتفاع 10 م وتنزلق على منحدر خشن، فإذا فُقد 72 جول بسبب الاحتكاك، ما سرعتها عند القاع؟",
+        options: [
+          { en: "8.00 m/s", ar: "8.00 م/ث" },
+          { en: "10.00 m/s", ar: "10.00 م/ث" },
+          { en: "12.65 m/s", ar: "12.65 م/ث" },
+          { en: "14.00 m/s", ar: "14.00 م/ث" }
+        ],
+        correct: 2,
+        explainAr: "الحل: KE = mgh − 72 = 392 − 72 = 320 J؛ ومن ½(4)v² = 320 نجد v = √160 ≈ 12.65 m/s."
+      },
+      {
+        id: 39,
+        topic: "energy",
+        qEn: "A 2 kg block is launched up a frictionless 30° incline by a spring with a spring constant of 1960 N/m compressed by 0.1 m. How far along the incline does the block travel before stopping, measured from its initial position?",
+        qAr: "أُطلقت كتلة 2 كجم لأعلى منحدر أملس زاويته 30° بواسطة نابض ثابته 1960 نيوتن/م مضغوط بمقدار 0.1 م. ما المسافة التي تقطعها على طول المنحدر قبل أن تتوقف؟",
+        options: [
+          { en: "0.5 m", ar: "0.5 متر" },
+          { en: "1 m", ar: "1 متر" },
+          { en: "2 m", ar: "2 متر" },
+          { en: "4 m", ar: "4 متر" }
+        ],
+        correct: 1,
+        explainAr: "الحل: ½(1960)(0.1)² = 9.8 J = mg·d·sin(30°) = 2(9.8)(0.5)d ⇒ 9.8 = 9.8d ⇒ d = 1 m."
+      },
+      {
+        id: 40,
+        topic: "energy",
+        qEn: "A spring with a spring constant of 400 N/m is compressed by 0.2 m. What is its potential energy?",
+        qAr: "نابض ثابته 400 نيوتن/م مضغوط بمقدار 0.2 متر. ما طاقة وضعه المرونية؟",
+        options: [
+          { en: "4 J", ar: "4 جول" },
+          { en: "8 J", ar: "8 جول" },
+          { en: "16 J", ar: "16 جول" },
+          { en: "80 J", ar: "80 جول" }
+        ],
+        correct: 1,
+        explainAr: "الحل: PE_s = ½kx² = ½ × 400 × (0.2)² = 8 J."
+      },
+      {
+        id: 41,
+        topic: "energy",
+        qEn: "A 5 kg object has a kinetic energy of 250 J. What is its speed?",
+        qAr: "جسم كتلته 5 كجم طاقته الحركية 250 جول. ما مقدار سرعته؟",
+        options: [
+          { en: "5 m/s", ar: "5 م/ث" },
+          { en: "10 m/s", ar: "10 م/ث" },
+          { en: "25 m/s", ar: "25 م/ث" },
+          { en: "50 m/s", ar: "50 م/ث" }
+        ],
+        correct: 1,
+        explainAr: "الحل: 250 = ½(5)v² ⇒ v² = 100 ⇒ v = 10 m/s."
+      },
+      {
+        id: 42,
+        topic: "energy",
+        qEn: "A friction force of 10 N acts on a moving block over a distance of 5 m. How much mechanical energy is lost?",
+        qAr: "تؤثر قوة احتكاك مقدارها 10 نيوتن على كتلة متحركة لمسافة 5 أمتار. كم مقدار الطاقة الميكانيكية المفقودة؟",
+        options: [
+          { en: "2 J", ar: "2 جول" },
+          { en: "15 J", ar: "15 جول" },
+          { en: "25 J", ar: "25 جول" },
+          { en: "50 J", ar: "50 جول" }
+        ],
+        correct: 3,
+        explainAr: "الحل: الطاقة المفقودة = شغل الاحتكاك = f·d = 10 × 5 = 50 J."
+      },
+      {
+        id: 43,
+        topic: "energy",
+        qEn: "A 4 kg object is moving at 5 m/s. What is its kinetic energy?",
+        qAr: "جسم كتلته 4 كجم يتحرك بسرعة 5 م/ث. ما طاقته الحركية؟",
+        options: [
+          { en: "20 J", ar: "20 جول" },
+          { en: "40 J", ar: "40 جول" },
+          { en: "50 J", ar: "50 جول" },
+          { en: "100 J", ar: "100 جول" }
+        ],
+        correct: 2,
+        explainAr: "الحل: KE = ½mv² = ½ × 4 × 5² = 50 J."
+      },
+      {
+        id: 44,
+        topic: "energy",
+        qEn: "If the speed of an object is doubled while its mass remains constant, its kinetic energy becomes:",
+        qAr: "إذا تضاعفت سرعة جسم مع بقاء كتلته ثابتة، فإن طاقته الحركية تصبح:",
+        options: [
+          { en: "Half its original value", ar: "نصف قيمتها الأصلية" },
+          { en: "Twice its original value", ar: "ضعف قيمتها الأصلية" },
+          { en: "Four times its original value", ar: "أربعة أضعاف قيمتها الأصلية" },
+          { en: "Eight times its original value", ar: "ثمانية أضعاف قيمتها الأصلية" }
+        ],
+        correct: 2,
+        explainAr: "الطاقة الحركية تتناسب مع مربع السرعة (v²)؛ مضاعفة السرعة تزيدها 2² = 4 أضعاف."
+      },
+      {
+        id: 45,
+        topic: "energy",
+        qEn: "A 4 kg object has a gravitational potential energy of 392 J. At what height is the object located?",
+        qAr: "جسم كتلته 4 كجم له طاقة وضع جاذبية 392 جول. على أي ارتفاع يقع الجسم؟",
+        options: [
+          { en: "5 m", ar: "5 أمتار" },
+          { en: "8 m", ar: "8 أمتار" },
+          { en: "10 m", ar: "10 أمتار" },
+          { en: "12 m", ar: "12 متراً" }
+        ],
+        correct: 2,
+        explainAr: "الحل: h = PE / (mg) = 392 / (4 × 9.8) = 392 / 39.2 = 10 m."
+      },
+      {
+        id: 46,
+        topic: "energy",
+        qEn: "The work done by a conservative force depends on:",
+        qAr: "يعتمد الشغل الذي تبذله القوة المحافظة على:",
+        options: [
+          { en: "The length of the path", ar: "طول المسار" },
+          { en: "The shape of the path", ar: "شكل المسار" },
+          { en: "The initial and final positions", ar: "الموقعين الابتدائي والنهائي فقط" },
+          { en: "The time taken", ar: "الزمن المستغرق" }
+        ],
+        correct: 2,
+        explainAr: "شغل القوة المحافظة لا يعتمد على المسار، بل على نقطتي البداية والنهاية فقط."
+      },
+      {
+        id: 47,
+        topic: "energy",
+        qEn: "A 2 kg object is located 10 m above the ground. What is its gravitational potential energy?",
+        qAr: "جسم كتلته 2 كجم يقع على ارتفاع 10 أمتار فوق سطح الأرض. ما طاقة وضعه الجاذبية؟",
+        options: [
+          { en: "19.6 J", ar: "19.6 جول" },
+          { en: "98 J", ar: "98 جول" },
+          { en: "196 J", ar: "196 جول" },
+          { en: "392 J", ar: "392 جول" }
+        ],
+        correct: 2,
+        explainAr: "الحل: PE = mgh = 2 × 9.8 × 10 = 196 J."
+      },
+      {
+        id: 48,
+        topic: "energy",
+        qEn: "A 3 kg ball is released from a height of 15 m. What is its kinetic energy when it reaches a height of 5 m?",
+        qAr: "أُسقطت كرة كتلتها 3 كجم من ارتفاع 15 م. ما طاقتها الحركية عندما تصل إلى ارتفاع 5 أمتار؟",
+        options: [
+          { en: "147 J", ar: "147 جول" },
+          { en: "294 J", ar: "294 جول" },
+          { en: "441 J", ar: "441 جول" },
+          { en: "490 J", ar: "490 جول" }
+        ],
+        correct: 1,
+        explainAr: "الحل: KE = mgΔh = 3 × 9.8 × (15 − 5) = 294 J."
+      },
+      {
+        id: 49,
+        topic: "energy",
+        qEn: "A 5 kg block moves along a horizontal surface with an initial speed of 8 m/s. A constant friction force of 20 N acts on the block. How far does it travel before stopping?",
+        qAr: "كتلة 5 كجم تتحرك على سطح أفقي بسرعة ابتدائية 8 م/ث، وتؤثر عليها قوة احتكاك ثابتة 20 نيوتن. ما المسافة التي تقطعها قبل أن تتوقف؟",
+        options: [
+          { en: "4 m", ar: "4 أمتار" },
+          { en: "6 m", ar: "6 أمتار" },
+          { en: "8 m", ar: "8 أمتار" },
+          { en: "16 m", ar: "16 متراً" }
+        ],
+        correct: 2,
+        explainAr: "الحل: KE = ½(5)(8²) = 160 J؛ وبما أن f·d = KE إذن d = 160 / 20 = 8 m."
+      },
+      {
+        id: 50,
+        topic: "energy",
+        qEn: "A ball is thrown vertically upward with an initial speed of 20 m/s. What maximum height does it reach above its starting point?",
+        qAr: "قُذفت كرة رأسياً لأعلى بسرعة ابتدائية 20 م/ث. ما أقصى ارتفاع تصل إليه فوق نقطة انطلاقها؟",
+        options: [
+          { en: "10.2 m", ar: "10.2 متر" },
+          { en: "15.4 m", ar: "15.4 متر" },
+          { en: "20.4 m", ar: "20.4 متر" },
+          { en: "40.8 m", ar: "40.8 متر" }
+        ],
+        correct: 2,
+        explainAr: "الحل: h = v² / (2g) = 400 / (2 × 9.8) ≈ 20.4 m."
+      }
+    ];
+
+    // ===================== APP STATE =====================
+    const state = {
+      mode: "all",
+      shuffleQuestions: false,
+      shuffleOptions: false,
+      darkMode: false,
+      deck: [], // [{ question, optionsOrder: [idx...], selectedOptionIdx: null | number }]
+      currentIndex: 0,
+      finished: false,
+      reviewOnlyMistakes: false
+    };
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    // ===================== HELPERS =====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck(customQuestions = null) {
+      let pool;
+      if (customQuestions) {
+        pool = [...customQuestions];
+      } else if (state.mode === "momentum") {
+        pool = QUESTIONS.filter(q => q.topic === "momentum");
+      } else if (state.mode === "energy") {
+        pool = QUESTIONS.filter(q => q.topic === "energy");
+      } else if (state.mode === "random15") {
+        pool = shuffleArray(QUESTIONS).slice(0, 15);
+      } else {
+        pool = [...QUESTIONS];
+      }
+
+      if (state.shuffleQuestions && state.mode !== "random15") {
+        pool = shuffleArray(pool);
+      }
+
+      state.deck = pool.map(q => ({
+        question: q,
+        optionsOrder: state.shuffleOptions ? shuffleArray([0, 1, 2, 3]) : [0, 1, 2, 3],
+        selectedOptionIdx: null
+      }));
+      state.currentIndex = 0;
+      state.finished = false;
+      renderAll();
+    }
+
+    function getCounts() {
+      let correct = 0;
+      let wrong = 0;
+      for (const item of state.deck) {
+        if (item.selectedOptionIdx !== null) {
+          if (item.selectedOptionIdx === item.question.correct) correct++;
+          else wrong++;
+        }
+      }
+      return { correct, wrong, answered: correct + wrong };
+    }
+
+    // ===================== RENDERING =====================
+    function renderModeTabs() {
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        const active = btn.dataset.mode === state.mode && !state.reviewOnlyMistakes;
+        if (active) {
+          btn.style.backgroundColor = "var(--accent)";
+          btn.style.color = "#ffffff";
+        } else {
+          btn.style.backgroundColor = "var(--bg-subtle)";
+          btn.style.color = "var(--text-main)";
+        }
+      });
+    }
+
+    function renderToggles() {
+      document.getElementById("shuffleQuestionsTrack").classList.toggle("active", state.shuffleQuestions);
+      document.getElementById("shuffleOptionsTrack").classList.toggle("active", state.shuffleOptions);
+    }
+
+    function renderTheme() {
+      document.documentElement.classList.toggle("dark", state.darkMode);
+      document.getElementById("themeIcon").textContent = state.darkMode ? "☀️" : "🌙";
+      document.getElementById("themeLabel").textContent = state.darkMode ? "الوضع النهاري" : "الوضع الليلي";
+    }
+
+    function renderQuestion() {
+      const quizEl = document.getElementById("quizContainer");
+      const resultEl = document.getElementById("resultContainer");
+      const progressSection = document.getElementById("progressSection");
+
+      if (state.finished) {
+        quizEl.classList.add("hidden");
+        progressSection.classList.add("hidden");
+        resultEl.classList.remove("hidden");
+        renderResult();
+        return;
+      }
+
+      quizEl.classList.remove("hidden");
+      progressSection.classList.remove("hidden");
+      resultEl.classList.add("hidden");
+
+      const item = state.deck[state.currentIndex];
+      const q = item.question;
+      const isAnswered = item.selectedOptionIdx !== null;
+      const { correct, wrong } = getCounts();
+
+      // Header counters & progress
+      document.getElementById("questionCounter").textContent = `سؤال ${state.currentIndex + 1} من ${state.deck.length}`;
+      document.getElementById("topicBadge").textContent = q.topic === "momentum" ? "الدفع والزخم" : "الطاقة الميكانيكية";
+      document.getElementById("correctCount").textContent = correct;
+      document.getElementById("wrongCount").textContent = wrong;
+      const pct = state.deck.length > 0 ? ((state.currentIndex + 1) / state.deck.length) * 100 : 0;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      // Question text
+      document.getElementById("questionEn").textContent = q.qEn;
+      const qArEl = document.getElementById("questionAr");
+      if (isAnswered) {
+        qArEl.textContent = q.qAr;
+        qArEl.classList.remove("hidden");
+      } else {
+        qArEl.classList.add("hidden");
+        qArEl.textContent = "";
+      }
+
+      // Options
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+
+      item.optionsOrder.forEach((origIdx, displayIdx) => {
+        const opt = q.options[origIdx];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isAnswered;
+
+        let extraClass = "";
+        let statusMark = "";
+        if (isAnswered) {
+          if (origIdx === q.correct) {
+            extraClass = "option-correct";
+            statusMark = `<span class="font-bold text-sm shrink-0">✓</span>`;
+          } else if (origIdx === item.selectedOptionIdx) {
+            extraClass = "option-wrong";
+            statusMark = `<span class="font-bold text-sm shrink-0">✕</span>`;
+          }
+        }
+
+        btn.className = `option-btn w-full rounded-xl px-4 py-3 text-left flex flex-col gap-1 ${extraClass} ${isAnswered ? "cursor-default" : "cursor-pointer"}`;
+        btn.innerHTML = `
+          <div dir="ltr" class="flex items-center justify-between gap-3 w-full">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0"
+                    style="background-color: var(--bg-subtle); color: var(--text-main);">
+                ${LETTERS[displayIdx]}
+              </span>
+              <span class="text-sm sm:text-base font-medium break-words">${opt.en}</span>
+            </div>
+            ${statusMark}
+          </div>
+          ${isAnswered ? `<div dir="rtl" class="fade-in text-right text-xs pr-1 pt-1 opacity-85" style="color: inherit;">${opt.ar}</div>` : ""}
+        `;
+
+        if (!isAnswered) {
+          btn.addEventListener("click", () => selectOption(origIdx));
+        }
+        optionsContainer.appendChild(btn);
+      });
+
+      // Feedback box
+      const feedbackBox = document.getElementById("feedbackBox");
+      if (isAnswered) {
+        const isCorrect = item.selectedOptionIdx === q.correct;
+        feedbackBox.classList.remove("hidden");
+        feedbackBox.style.backgroundColor = isCorrect ? "var(--correct-bg)" : "var(--wrong-bg)";
+        feedbackBox.style.borderColor = isCorrect ? "var(--correct-border)" : "var(--wrong-border)";
+        const titleEl = document.getElementById("feedbackTitle");
+        titleEl.style.color = isCorrect ? "var(--correct-text)" : "var(--wrong-text)";
+        titleEl.textContent = isCorrect
+          ? "إجابة صحيحة! أحسنت 👏"
+          : `إجابة غير صحيحة — الصحيح هو: ${q.options[q.correct].en}`;
+        document.getElementById("feedbackExplain").textContent = q.explainAr;
+      } else {
+        feedbackBox.classList.add("hidden");
+      }
+
+      // Nav buttons
+      document.getElementById("prevBtn").disabled = state.currentIndex === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.textContent = state.currentIndex === state.deck.length - 1 ? "عرض النتيجة ✓" : "التالي →";
+    }
+
+    function renderResult() {
+      const { correct, wrong } = getCounts();
+      const total = state.deck.length;
+      const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById("resPercent").textContent = `${percent}%`;
+      document.getElementById("resCorrect").textContent = correct;
+      document.getElementById("resWrong").textContent = wrong;
+
+      let msg = "ممتاز جداً! استمر على هذا المستوى الرائع.";
+      let icon = "🏆";
+      if (percent < 50) {
+        msg = "بداية جيدة، راجع الأخطاء وحاول مرة أخرى وستتحسن سريعاً.";
+        icon = "📘";
+      } else if (percent < 80) {
+        msg = "أداء جيد! مراجعة سريعة للأخطاء ستوصلك للعلامة الكاملة.";
+        icon = "✨";
+      }
+
+      document.getElementById("resultBadge").textContent = icon;
+      document.getElementById("resultSubtitle").textContent = `${msg} (${correct} من ${total})`;
+
+      const reviewBtn = document.getElementById("reviewMistakesBtn");
+      if (wrong > 0) {
+        reviewBtn.classList.remove("hidden");
+        reviewBtn.textContent = `مراجعة الأخطاء فقط (${wrong})`;
+      } else {
+        reviewBtn.classList.add("hidden");
+      }
+    }
+
+    function renderMapModal() {
+      const grid = document.getElementById("mapGrid");
+      grid.innerHTML = "";
+      state.deck.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = idx + 1;
+        btn.className = "h-9 rounded-lg text-xs font-bold transition cursor-pointer border";
+
+        if (item.selectedOptionIdx !== null) {
+          if (item.selectedOptionIdx === item.question.correct) {
+            btn.style.backgroundColor = "var(--correct-bg)";
+            btn.style.borderColor = "var(--correct-border)";
+            btn.style.color = "var(--correct-text)";
+          } else {
+            btn.style.backgroundColor = "var(--wrong-bg)";
+            btn.style.borderColor = "var(--wrong-border)";
+            btn.style.color = "var(--wrong-text)";
+          }
+        } else {
+          btn.style.backgroundColor = "var(--bg-subtle)";
+          btn.style.borderColor = "var(--border-soft)";
+          btn.style.color = "var(--text-main)";
+        }
+
+        if (idx === state.currentIndex && !state.finished) {
+          btn.style.outline = "2px solid var(--accent)";
+          btn.style.outlineOffset = "1px";
+        }
+
+        btn.addEventListener("click", () => {
+          state.finished = false;
+          state.currentIndex = idx;
+          closeMapModal();
+          renderQuestion();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderAll() {
+      renderTheme();
+      renderModeTabs();
+      renderToggles();
+      renderQuestion();
+    }
+
+    // ===================== ACTIONS =====================
+    function selectOption(origIdx) {
+      const item = state.deck[state.currentIndex];
+      if (item.selectedOptionIdx !== null) return;
+      item.selectedOptionIdx = origIdx;
+      renderQuestion();
+    }
+
+    function goNext() {
+      if (state.currentIndex < state.deck.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        state.finished = true;
+        renderQuestion();
+      }
+    }
+
+    function goPrev() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function openMapModal() {
+      renderMapModal();
+      document.getElementById("mapModal").classList.remove("hidden");
+    }
+
+    function closeMapModal() {
+      document.getElementById("mapModal").classList.add("hidden");
+    }
+
+    // ===================== EVENTS =====================
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        state.reviewOnlyMistakes = false;
+        buildDeck();
+      });
+    });
+
+    document.getElementById("shuffleQuestionsBtn").addEventListener("click", () => {
+      state.shuffleQuestions = !state.shuffleQuestions;
+      state.reviewOnlyMistakes = false;
+      buildDeck();
+    });
+
+    document.getElementById("shuffleOptionsBtn").addEventListener("click", () => {
+      state.shuffleOptions = !state.shuffleOptions;
+      // Re-shuffle options for unanswered questions immediately
+      state.deck.forEach(item => {
+        if (item.selectedOptionIdx === null) {
+          item.optionsOrder = state.shuffleOptions ? shuffleArray([0, 1, 2, 3]) : [0, 1, 2, 3];
+        }
+      });
+      renderToggles();
+      renderQuestion();
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      state.reviewOnlyMistakes = false;
+      buildDeck();
+    });
+
+    document.getElementById("playAgainBtn").addEventListener("click", () => {
+      state.reviewOnlyMistakes = false;
+      buildDeck();
+    });
+
+    document.getElementById("reviewMistakesBtn").addEventListener("click", () => {
+      const mistakes = state.deck
+        .filter(item => item.selectedOptionIdx !== null && item.selectedOptionIdx !== item.question.correct)
+        .map(item => item.question);
+      if (mistakes.length > 0) {
+        state.reviewOnlyMistakes = true;
+        buildDeck(mistakes);
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", goPrev);
+    document.getElementById("nextBtn").addEventListener("click", goNext);
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      try {
+        localStorage.setItem("physics_quiz_dark", state.darkMode ? "1" : "0");
+      } catch (e) {}
+      renderTheme();
+    });
+
+    document.getElementById("openMapBtn").addEventListener("click", openMapModal);
+    document.getElementById("closeMapBtn").addEventListener("click", closeMapModal);
+    document.getElementById("mapModal").addEventListener("click", e => {
+      if (e.target.id === "mapModal") closeMapModal();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (state.finished || !document.getElementById("mapModal").classList.contains("hidden")) return;
+      const item = state.deck[state.currentIndex];
+      if (!item) return;
+
+      const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+      const k = e.key.toLowerCase();
+      if (k in keyMap && item.selectedOptionIdx === null) {
+        const displayIdx = keyMap[k];
+        if (displayIdx < item.optionsOrder.length) {
+          selectOption(item.optionsOrder[displayIdx]);
+        }
+      } else if (e.key === "Enter" && item.selectedOptionIdx !== null) {
+        goNext();
+      }
+    });
+
+    // ===================== INIT =====================
+    try {
+      state.darkMode = localStorage.getItem("physics_quiz_dark") === "1";
+    } catch (e) {}
+    buildDeck();
+  </script>
+</body>
+</html>
